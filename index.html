@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluence — CEVA Logistics Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#003057;--navy-deep:#001f3d;--navy-mid:#004080;--navy-light:#ccd9e8;--navy-pale:#eef3f8;
+  --red:#C8102E;--red-dark:#a00e25;--red-light:#f5c6ce;--red-dim:#fdf0f2;
+  --bg:#f4f6fa;--surface:#ffffff;--surface2:#eef1f6;
+  --border:#cdd4df;--border2:#b3bece;
+  --text:#1a2340;--text2:#3d4f6b;--text3:#7a8aaa;
+  --green:#16803a;--amber:#b45309;--blue-acc:#0369a1;
+  --font:'Barlow',sans-serif;--cond:'Barlow Condensed',sans-serif;
+  --radius:6px;--shadow:0 1px 4px rgba(0,0,0,.10);--shadow-md:0 2px 10px rgba(0,0,0,.12);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;font-size:13px}
+
+/* ── HEADER ── */
+header{background:var(--navy);height:62px;display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25);position:sticky;top:0;z-index:300}
+.hd{width:1px;height:26px;background:rgba(255,255,255,.2);flex-shrink:0}
+.header-title-block{flex:1}
+.header-title{font-family:var(--cond);font-size:18px;font-weight:700;color:#fff;letter-spacing:.5px;text-transform:uppercase}
+.header-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:12px}
+.db-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.08);padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
+.dot.offline{background:#ef4444}
+.dot.loading{background:#f59e0b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── TABS ── */
+.tabs-bar{background:var(--navy-deep);border-bottom:3px solid var(--red);display:flex;align-items:center;padding:0 24px;gap:2px;flex-shrink:0}
+.tab-btn{font-family:var(--cond);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.55);background:transparent;border:none;cursor:pointer;padding:12px 18px;border-bottom:3px solid transparent;margin-bottom:-3px;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;border-bottom-color:var(--red)}
+.tab-refresh{margin-left:auto;height:28px;padding:0 12px;border-radius:4px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.tab-refresh:hover{background:rgba(255,255,255,.1)}
+.tab-pane{display:none;flex:1;flex-direction:column;overflow:auto}
+.tab-pane.active{display:flex}
+
+/* ── WA PERIOD TOGGLE (dark toolbar version) ── */
+.period-toggle{display:flex;gap:2px;background:rgba(255,255,255,.1);border-radius:5px;padding:2px}
+.ptoggle-btn{font-family:var(--cond);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 11px;border-radius:4px;border:none;cursor:pointer;background:transparent;color:rgba(255,255,255,.6);transition:background .15s,color .15s}
+.ptoggle-btn.active{background:#fff;color:var(--navy)}
+.ptoggle-btn:hover:not(.active){color:#fff;background:rgba(255,255,255,.18)}
+
+/* ── DROPS PERIOD TOGGLE (.tgl style, matching the source file) ── */
+.toggle-group{display:flex;border:1.5px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+.tgl{padding:5px 13px;font-size:12px;font-weight:600;font-family:var(--font);background:var(--bg);color:var(--text2);border:none;cursor:pointer;border-right:1px solid var(--border2);transition:background .15s,color .15s}
+.tgl:last-child{border-right:none}
+.tgl.active{background:var(--navy);color:#fff}
+.tgl:hover:not(.active){background:var(--surface2)}
+
+/* ── TOOLBAR (WA) ── */
+.toolbar{background:var(--navy-deep);padding:10px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.1)}
+.toolbar label{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.toolbar select,.toolbar input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:4px;color:#fff;font-family:var(--font);font-size:12px;padding:5px 8px;height:30px}
+.toolbar select option{background:var(--navy-deep);color:#fff}
+.toolbar-sep{width:1px;height:24px;background:rgba(255,255,255,.15);margin:0 4px}
+.btn{height:30px;padding:0 12px;border-radius:4px;border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red-dark)}
+.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-outline:hover{background:rgba(255,255,255,.1)}
+
+/* ── FILTER BAR (Drops) ── */
+.filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.filter-bar label{font-size:12px;font-weight:600;color:var(--navy)}
+.filter-bar select,.filter-bar input[type=date]{font-family:var(--font);font-size:12px;color:var(--text);background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius);padding:5px 9px;outline:none;transition:border-color .15s}
+.filter-bar select:focus,.filter-bar input[type=date]:focus{border-color:var(--navy-mid)}
+.fbtn{padding:5px 13px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .15s;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2)}
+.fbtn:hover{background:var(--surface2)}
+.fbtn.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.navy:hover{background:var(--navy-mid)}
+.filter-sep{width:1px;height:24px;background:var(--border)}
+
+/* ── KPI STRIP (WA) ── */
+.kpi-strip{display:flex;gap:12px;padding:14px 24px;overflow-x:auto;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border)}
+.kpi{flex:1;min-width:110px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;border-left:3px solid var(--navy)}
+.kpi.accent{border-left-color:var(--red)}
+.kpi.green{border-left-color:var(--green)}
+.kpi.amber{border-left-color:var(--amber)}
+.kpi.blue{border-left-color:var(--blue-acc)}
+.kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.kpi-val{font-family:var(--cond);font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* ── KPI ROW (Drops) ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.kpi-card.accent{border-top-color:var(--red)}
+.kpi-card .kpi-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px}
+.kpi-card .kpi-value{font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--navy);line-height:1}
+.kpi-card.accent .kpi-value{color:var(--red)}
+.kpi-card .kpi-sub{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ── MAIN GRID (WA) ── */
+.main-wa{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:12px;padding:14px 24px;overflow:auto}
+@media(max-width:1100px){.main-wa{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card.full-width{grid-column:1/-1}
+.card-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.card-title{font-family:var(--cond);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
+.card-body{padding:12px;flex:1;position:relative;min-height:220px}
+.chart-wrap{position:relative;height:220px}
+.chart-wrap canvas{max-height:220px}
+
+/* ── MAIN CONTENT (Drops) ── */
+.main-drops{flex:1;padding:20px 24px;overflow:auto}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.chart-card-header{padding:12px 18px 0}
+.chart-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--navy)}
+.chart-card-body{padding:14px 16px 16px}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy)}
+.section-line{flex:1;height:1px;background:var(--border)}
+
+/* ── TABLE CARD ── */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.table-card-header{background:var(--navy-pale);border-bottom:1px solid var(--navy-light);padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.table-card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy)}
+.table-wrap{overflow-x:auto;max-height:320px;overflow-y:auto}
+
+/* ── TABLES ── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead{position:sticky;top:0;z-index:2}
+thead th{background:var(--navy);color:#fff;padding:7px 10px;text-align:left;font-family:var(--cond);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+thead th.num{text-align:right}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:6px 10px;color:var(--text2);white-space:nowrap}
+tbody td.num{text-align:right;font-family:'Courier New',monospace;font-size:11px}
+tbody td:first-child{font-weight:600;color:var(--navy)}
+.no-data{text-align:center;color:var(--text3);font-size:13px;padding:36px;font-weight:normal}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-k{background:#dbeafe;color:#1d4ed8}
+.badge-m{background:#ede9fe;color:#6d28d9}
+.badge-r{background:#d1fae5;color:#065f46}
+.badge-e{background:#fef3c7;color:#92400e}
+.badge-p{background:#fce7f3;color:#9d174d}
+.badge-x{background:#fee2e2;color:#991b1b}
+.badge-u{background:#f3f4f6;color:#4b5563}
+.badge-a{background:#ecfdf5;color:#047857}
+
+/* ── ALERTS ── */
+.alert{padding:10px 16px;border-radius:var(--radius);font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px;border-left:4px solid}
+.alert.error{background:var(--red-dim);border-color:var(--red);color:#7a0a1a}
+.alert.success{background:#edf7ee;border-color:#2d8a3c;color:#1b5e25}
+.alert.info{background:var(--navy-pale);border-color:var(--navy);color:var(--navy)}
+
+/* ── LOADING / EMPTY ── */
+.empty-state{background:var(--surface);border:1.5px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 24px;text-align:center;gap:14px;margin:20px 24px}
+.empty-icon{font-size:40px;line-height:1}
+.empty-state h2{font-size:18px;font-weight:700;color:var(--navy)}
+.empty-state p{font-size:13px;color:var(--text2);max-width:380px;line-height:1.6}
+#loading-overlay{position:fixed;inset:0;background:rgba(0,30,57,.85);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#loading-overlay p{color:#fff;font-size:14px;font-weight:600}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.spinner-sm{width:16px;height:16px;border:2px solid var(--navy-light);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-inline{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--navy);font-weight:500;padding:14px 0}
+.hidden{display:none!important}
+
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr)}.charts-row{grid-template-columns:1fr}}
+@media(max-width:580px){.main-drops{padding:14px}.filter-bar{padding:10px 14px}header{padding:0 14px}}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p>Connecting to data sources…</p>
+</div>
+
+<!-- HEADER -->
+<header>
+  <img src="https://www.freelogovectors.net/wp-content/uploads/2022/07/ceva-logistics-logo-freelogovectors.net_.png"
+       alt="CEVA Logistics" height="34"
+       style="filter:brightness(0) invert(1);height:34px;width:auto;display:block;flex-shrink:0;">
+  <div class="hd"></div>
+  <div class="header-title-block">
+    <div class="header-title">Fluence — Customer Portal</div>
+    <div class="header-sub">Millington Facility · Read-Only View</div>
+  </div>
+  <div class="header-right">
+    <div class="db-badge">
+      <div class="dot loading" id="wa-dot"></div>
+      <span id="wa-label">Connecting…</span>
+    </div>
+    <div class="db-badge">
+      <div class="dot loading" id="drops-dot"></div>
+      <span id="drops-label">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<!-- TABS BAR -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('wa')">📦 Warehouse Activity</button>
+  <button class="tab-btn" onclick="switchTab('drops')">📋 Orders Dropped</button>
+  <button class="tab-refresh" onclick="refreshAll()">⟳ Refresh All</button>
+</div>
+
+<!-- ═══════════════════════════════ TAB: WAREHOUSE ACTIVITY ═══ -->
+<div class="tab-pane active" id="tab-wa">
+
+  <div class="toolbar">
+    <label>Date Range</label>
+    <input type="date" id="wa-filter-from">
+    <span style="color:rgba(255,255,255,.5);font-size:12px">→</span>
+    <input type="date" id="wa-filter-to">
+    <div class="toolbar-sep"></div>
+    <label>Trans Type</label>
+    <select id="wa-filter-source">
+      <option value="">All</option>
+      <option value="K">Picks (K)</option>
+      <option value="M">Moves (M)</option>
+      <option value="R">Receipts (R)</option>
+      <option value="E">Replenishments (E)</option>
+      <option value="P">Putaways (P)</option>
+      <option value="X">Void (X)</option>
+      <option value="U">Bin Hold (U)</option>
+      <option value="A">Adjustments (A)</option>
+    </select>
+    <div class="toolbar-sep"></div>
+    <label>View By</label>
+    <div class="period-toggle" id="wa-period-toggle">
+      <button class="ptoggle-btn active" onclick="waSetPeriod('day',this)">Day</button>
+      <button class="ptoggle-btn" onclick="waSetPeriod('week',this)">Week</button>
+      <button class="ptoggle-btn" onclick="waSetPeriod('month',this)">Month</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <button class="btn btn-red" onclick="waApplyFilters()">Apply</button>
+    <button class="btn btn-outline" onclick="waResetFilters()">Reset</button>
+    <span id="wa-last-updated" style="margin-left:auto;font-size:11px;color:rgba(255,255,255,.5)"></span>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi accent"><div class="kpi-label">Total Lines</div><div class="kpi-val" id="wa-kpi-lines">—</div><div class="kpi-sub">Unique transactions</div></div>
+    <div class="kpi"><div class="kpi-label">Total Units</div><div class="kpi-val" id="wa-kpi-units">—</div><div class="kpi-sub">Sum of TRANS_QTY</div></div>
+    <div class="kpi green"><div class="kpi-label">Pick Lines</div><div class="kpi-val" id="wa-kpi-pick-lines">—</div><div class="kpi-sub" id="wa-kpi-pick-units">— units</div></div>
+    <div class="kpi blue"><div class="kpi-label">Move Lines</div><div class="kpi-val" id="wa-kpi-move-lines">—</div><div class="kpi-sub" id="wa-kpi-move-units">— units</div></div>
+    <div class="kpi amber"><div class="kpi-label">Receipt Lines</div><div class="kpi-val" id="wa-kpi-recv-lines">—</div><div class="kpi-sub" id="wa-kpi-recv-units">— units</div></div>
+    <div class="kpi"><div class="kpi-label">Active Associates</div><div class="kpi-val" id="wa-kpi-users">—</div><div class="kpi-sub">Unique user IDs</div></div>
+    <div class="kpi"><div class="kpi-label">Date Range</div><div class="kpi-val" id="wa-kpi-dates" style="font-size:14px">—</div><div class="kpi-sub" id="wa-kpi-days">— days</div></div>
+  </div>
+
+  <div class="main-wa">
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Lines & Units by Transaction Type</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="wa-chart-source"></canvas></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Activity by Hour of Day</span>
+        <select id="wa-hour-metric" style="font-size:11px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--text2)">
+          <option value="lines">Lines</option>
+          <option value="units">Units</option>
+        </select>
+      </div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="wa-chart-hour"></canvas></div></div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-title" id="wa-time-chart-title">Activity by Day</span>
+        <select id="wa-time-metric" style="font-size:11px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--text2)">
+          <option value="lines">Lines</option>
+          <option value="units">Units</option>
+        </select>
+      </div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="wa-chart-time"></canvas></div></div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header"><span class="card-title">Transaction Type Summary</span></div>
+      <div class="card-body" style="padding:0;min-height:unset">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Trans Source</th><th>Description</th>
+              <th class="num">Lines</th><th class="num">Units</th>
+              <th class="num">% of Lines</th><th class="num">Avg Units/Line</th>
+            </tr></thead>
+            <tbody id="wa-src-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header">
+        <span class="card-title" id="wa-period-table-title">Daily Activity Summary</span>
+        <button class="btn btn-outline" style="font-size:11px;height:26px;padding:0 10px" onclick="waExportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="card-body" style="padding:0;min-height:unset">
+        <div class="table-wrap">
+          <table>
+            <thead><tr id="wa-period-thead">
+              <th>Date</th><th class="num">Lines</th><th class="num">Units</th>
+              <th class="num">Picks</th><th class="num">Moves</th><th class="num">Receipts</th><th class="num">Other</th>
+            </tr></thead>
+            <tbody id="wa-period-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-wa -->
+</div><!-- /tab-wa -->
+
+
+<!-- ═══════════════════════════════ TAB: ORDERS DROPPED ═══ -->
+<div class="tab-pane" id="tab-drops">
+
+  <div class="filter-bar" id="drops-filterBar" style="display:none;">
+    <label>Date:</label>
+    <input type="date" id="drops-filterStart">
+    <span style="color:var(--text3);font-size:12px">→</span>
+    <input type="date" id="drops-filterEnd">
+    <div class="filter-sep"></div>
+    <label>Customer:</label>
+    <select id="drops-filterCustomer" style="min-width:200px;"><option value="">All Customers</option></select>
+    <button class="fbtn navy" onclick="dropsApplyFilters()">Apply</button>
+    <button class="fbtn" onclick="dropsResetFilters()">Reset</button>
+    <div class="filter-sep"></div>
+    <label>View:</label>
+    <div class="toggle-group" id="drops-periodToggle">
+      <button class="tgl active" data-period="day"   onclick="dropsSetPeriod('day')">Day</button>
+      <button class="tgl"        data-period="week"  onclick="dropsSetPeriod('week')">Week</button>
+      <button class="tgl"        data-period="month" onclick="dropsSetPeriod('month')">Month</button>
+    </div>
+    <span id="drops-rowCount" style="font-size:11px;color:var(--text3);margin-left:4px"></span>
+    <span id="drops-lastUpdated" style="margin-left:auto;font-size:11px;color:var(--text3)"></span>
+  </div>
+
+  <div id="drops-statusMsg"></div>
+
+  <div id="drops-emptyState" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>No Data Loaded</h2>
+    <p>Orders dropped data loads automatically. Click Refresh All in the top bar to retry.</p>
+  </div>
+
+  <div id="drops-dashboard" class="main-drops" style="display:none;">
+
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total Orders Dropped</div><div class="kpi-value" id="drops-kpiOrders">—</div><div class="kpi-sub" id="drops-kpiOrdersSub"></div></div>
+      <div class="kpi-card accent"><div class="kpi-label">Total Units Dropped</div><div class="kpi-value" id="drops-kpiUnits">—</div><div class="kpi-sub" id="drops-kpiUnitsSub"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Customers</div><div class="kpi-value" id="drops-kpiCustomers">—</div><div class="kpi-sub" id="drops-kpiCustSub"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Units / Order</div><div class="kpi-value" id="drops-kpiAvg">—</div><div class="kpi-sub">across all orders in range</div></div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-header"><div class="chart-card-title" id="drops-chartTitleOrders">Orders Dropped by Day</div></div>
+        <div class="chart-card-body"><div style="position:relative;height:220px"><canvas id="drops-chartOrders"></canvas></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><div class="chart-card-title" id="drops-chartTitleUnits">Units Dropped by Day</div></div>
+        <div class="chart-card-body"><div style="position:relative;height:220px"><canvas id="drops-chartUnits"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:20px;">
+      <div class="chart-card-header" style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px 0;">
+        <div class="chart-card-title">Orders Dropped by Hour of Day</div>
+        <div id="drops-hourly-sub" style="font-size:11px;color:var(--text3)"></div>
+      </div>
+      <div class="chart-card-body">
+        <div style="position:relative;height:220px"><canvas id="drops-chartHourly"></canvas></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title" id="drops-tableTitle">Daily Summary</div>
+        <button class="fbtn" style="font-size:11px;padding:4px 10px" onclick="dropsExportCSV()">&#11015; Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="drops-periodTh">Date</th>
+              <th>Orders Dropped</th>
+              <th>Units Dropped</th>
+              <th>Customers</th>
+              <th>Avg Units / Order</th>
+            </tr>
+          </thead>
+          <tbody id="drops-dailyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /drops-dashboard -->
+</div><!-- /tab-drops -->
+
+
+<!-- ═══════════════════════════════ SCRIPTS ═══ -->
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────────────────────
+const FLUENCE_VENDOR_ID  = '700646';
+const FLUENCE_NAME_MATCH = 'FLUENCE ENERGY';
+const FB_DB_URL     = 'https://warehouse-activity-9a0f7-default-rtdb.firebaseio.com';
+const DROPS_GAS_URL = 'https://script.google.com/macros/s/AKfycbz0S3vO7xCfKkC59wFgD_5ZQeblZN_GJB0IOdABkY5YWSYbBxdPS-1aIMpg1CEGTKzlBQ/exec';
+
+const SOURCE_MAP   = {K:'Picks',M:'Moves',R:'Receipts',E:'Replenishments',P:'Putaways',X:'Void',U:'Bin Hold',A:'Adjustments'};
+const SOURCE_BADGE = {K:'badge-k',M:'badge-m',R:'badge-r',E:'badge-e',P:'badge-p',X:'badge-x',U:'badge-u',A:'badge-a'};
+const fmt = n => Number(n).toLocaleString();
+const $d  = id => document.getElementById(id);
+
+// ── SHARED STATE ─────────────────────────────────────────────────────────────
+let wa_rawData = [], wa_allData = [], wa_charts = {}, wa_period = 'day';
+let drops_rawData = [], drops_filteredData = [], drops_charts = {}, drops_currentPeriod = 'day';
+
+// ── TAB SWITCHING ────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+function refreshAll() { waLoadFromFirebase(); dropsLoadData(); }
+
+// ══════════════════════════════════════════════════════════
+// SECTION 1: WAREHOUSE ACTIVITY
+// ══════════════════════════════════════════════════════════
+
+function waSetStatus(ok, msg) {
+  $d('wa-dot').className = 'dot' + (ok === null ? ' loading' : ok ? '' : ' offline');
+  $d('wa-label').textContent = msg;
+}
+function waSetPeriod(p, btn) {
+  wa_period = p;
+  document.querySelectorAll('#wa-period-toggle .ptoggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  waRenderAll();
+}
+
+// WA period helpers — Monday-of-week to match Drops tab behaviour
+function waLocalISO(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function waPeriodKey(dateStr, period) {
+  if (period === 'day')   return dateStr;
+  if (period === 'month') return (dateStr||'').slice(0,7);
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return '0000-00-00';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return '0000-00-00';
+  const day = d.getDay();
+  d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+  return waLocalISO(d);
+}
+function waPeriodLabel(key, period) {
+  if (period === 'day') return key;
+  if (period === 'month') {
+    const [y,m] = key.split('-');
+    return new Date(+y, +m-1, 1).toLocaleString('default',{month:'short',year:'numeric'});
+  }
+  const start = new Date(key + 'T00:00:00');
+  const end   = new Date(key + 'T00:00:00');
+  end.setDate(end.getDate() + 6);
+  const f = d => (d.getMonth()+1) + '/' + d.getDate();
+  return f(start) + ' – ' + f(end);
+}
+
+async function waLoadFromFirebase() {
+  waSetStatus(null, 'Loading…');
+  try {
+    const res  = await fetch(`${FB_DB_URL}/warehouse_activity.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const snap = await res.json();
+    const all  = snap ? Object.values(snap) : [];
+    wa_rawData = all.filter(r => String(r.VENDOR_ID||'').split('.')[0] === FLUENCE_VENDOR_ID);
+    waSetStatus(true, `Firebase · ${fmt(wa_rawData.length)} rows`);
+    $d('wa-last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    wa_allData = [...wa_rawData];
+    waRenderAll();
+  } catch(e) {
+    waSetStatus(false, 'Firebase Error');
+    console.error('WA Firebase error:', e);
+  }
+}
+
+function waApplyFilters() {
+  const from = $d('wa-filter-from').value;
+  const to   = $d('wa-filter-to').value;
+  const src  = $d('wa-filter-source').value;
+  wa_allData = wa_rawData.filter(r => {
+    if (from && r.TRANS_DATE < from) return false;
+    if (to   && r.TRANS_DATE > to)   return false;
+    if (src  && r.TRANS_SOURCE !== src) return false;
+    return true;
+  });
+  waRenderAll();
+}
+function waResetFilters() {
+  ['wa-filter-from','wa-filter-to','wa-filter-source'].forEach(id => { $d(id).value = ''; });
+  wa_allData = [...wa_rawData];
+  waRenderAll();
+}
+
+function waRenderAll() {
+  if (!wa_allData.length) return;
+  waUpdateKPIs();
+  waRenderSourceChart();
+  waRenderHourChart();
+  waRenderTimeChart();
+  waRenderSourceTable();
+  waRenderPeriodTable();
+}
+
+function waUpdateKPIs() {
+  const d = wa_allData;
+  const picks = d.filter(r=>r.TRANS_SOURCE==='K');
+  const moves = d.filter(r=>r.TRANS_SOURCE==='M');
+  const recv  = d.filter(r=>r.TRANS_SOURCE==='R');
+  const users = new Set(d.map(r=>r.USER_ID).filter(Boolean)).size;
+  const dates = [...new Set(d.map(r=>r.TRANS_DATE).filter(Boolean))].sort();
+  $d('wa-kpi-lines').textContent      = fmt(d.length);
+  $d('wa-kpi-units').textContent      = fmt(d.reduce((s,r)=>s+r.TRANS_QTY,0));
+  $d('wa-kpi-pick-lines').textContent = fmt(picks.length);
+  $d('wa-kpi-pick-units').textContent = fmt(picks.reduce((s,r)=>s+r.TRANS_QTY,0))+' units';
+  $d('wa-kpi-move-lines').textContent = fmt(moves.length);
+  $d('wa-kpi-move-units').textContent = fmt(moves.reduce((s,r)=>s+r.TRANS_QTY,0))+' units';
+  $d('wa-kpi-recv-lines').textContent = fmt(recv.length);
+  $d('wa-kpi-recv-units').textContent = fmt(recv.reduce((s,r)=>s+r.TRANS_QTY,0))+' units';
+  $d('wa-kpi-users').textContent      = fmt(users);
+  if (dates.length) {
+    const d0=dates[0].slice(5), d1=dates[dates.length-1].slice(5);
+    $d('wa-kpi-dates').textContent = d0===d1 ? d0 : `${d0} – ${d1}`;
+    $d('wa-kpi-days').textContent  = dates.length+' day'+(dates.length>1?'s':'');
+  }
+}
+
+function waRenderSourceChart() {
+  const labels=[],linesArr=[],unitsArr=[];
+  for (const src of ['K','M','R','E','P','A','U','X']) {
+    const rows = wa_allData.filter(r=>r.TRANS_SOURCE===src);
+    if (!rows.length) continue;
+    labels.push(SOURCE_MAP[src]||src);
+    linesArr.push(rows.length);
+    unitsArr.push(rows.reduce((s,r)=>s+r.TRANS_QTY,0));
+  }
+  waBuildBarChart('wa-chart-source', labels, [
+    {label:'Lines',data:linesArr,backgroundColor:'rgba(0,48,87,.75)',borderColor:'#003057',yAxisID:'y'},
+    {label:'Units',data:unitsArr,backgroundColor:'rgba(200,16,46,.65)',borderColor:'#C8102E',yAxisID:'y1'},
+  ], true);
+}
+
+function waRenderHourChart() {
+  const metric = $d('wa-hour-metric').value;
+  const byHour = {};
+  for (let h=0;h<24;h++) byHour[h]={lines:0,units:0};
+  for (const r of wa_allData) {
+    const h = parseInt((r.TRANS_TIME||'').substring(0,2));
+    if (!isNaN(h)) { byHour[h].lines++; byHour[h].units+=r.TRANS_QTY; }
+  }
+  const labels = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+  const data   = labels.map((_,i)=>byHour[i][metric]);
+  waBuildLineChart('wa-chart-hour', labels, [{
+    label:metric==='lines'?'Lines':'Units', data,
+    borderColor:'#C8102E', backgroundColor:'rgba(200,16,46,.12)', fill:true, tension:.3, pointRadius:3
+  }]);
+}
+
+function waRenderTimeChart() {
+  const metric = $d('wa-time-metric').value;
+  const map = {};
+  for (const r of wa_allData) {
+    if (!r.TRANS_DATE) continue;
+    const key = waPeriodKey(r.TRANS_DATE, wa_period);
+    if (!map[key]) map[key]={lines:0,units:0};
+    map[key].lines++; map[key].units+=r.TRANS_QTY;
+  }
+  const keys   = Object.keys(map).sort();
+  const labels = keys.map(k=>waPeriodLabel(k,wa_period));
+  const data   = keys.map(k=>map[k][metric]);
+  const pName  = wa_period.charAt(0).toUpperCase()+wa_period.slice(1);
+  $d('wa-time-chart-title').textContent = `Activity by ${pName}`;
+  waBuildLineChart('wa-chart-time', labels, [{
+    label:metric==='lines'?'Lines':'Units', data,
+    borderColor:'#003057', backgroundColor:'rgba(0,48,87,.10)', fill:true, tension:.3, pointRadius:3
+  }]);
+}
+
+function waRenderSourceTable() {
+  const total = wa_allData.length;
+  const bySrc = {};
+  for (const r of wa_allData) {
+    const s=r.TRANS_SOURCE||'?';
+    if (!bySrc[s]) bySrc[s]={lines:0,units:0};
+    bySrc[s].lines++; bySrc[s].units+=r.TRANS_QTY;
+  }
+  $d('wa-src-body').innerHTML = Object.entries(bySrc).sort((a,b)=>b[1].lines-a[1].lines).map(([src,d])=>`
+    <tr>
+      <td><span class="badge ${SOURCE_BADGE[src]||''}">${src}</span></td>
+      <td>${SOURCE_MAP[src]||src}</td>
+      <td class="num">${fmt(d.lines)}</td>
+      <td class="num">${fmt(d.units)}</td>
+      <td class="num">${total?(d.lines/total*100).toFixed(1)+'%':'—'}</td>
+      <td class="num">${d.lines?(d.units/d.lines).toFixed(1):'—'}</td>
+    </tr>`).join('');
+}
+
+function waRenderPeriodTable() {
+  const pName = wa_period.charAt(0).toUpperCase()+wa_period.slice(1);
+  $d('wa-period-table-title').textContent = `${pName}ly Activity Summary`;
+  $d('wa-period-thead').innerHTML =
+    `<th>${pName}</th><th class="num">Lines</th><th class="num">Units</th><th class="num">Picks</th><th class="num">Moves</th><th class="num">Receipts</th><th class="num">Other</th>`;
+  const map = {};
+  for (const r of wa_allData) {
+    if (!r.TRANS_DATE) continue;
+    const key = waPeriodKey(r.TRANS_DATE, wa_period);
+    if (!map[key]) map[key]={lines:0,units:0,picks:0,moves:0,recv:0,other:0};
+    map[key].lines++; map[key].units+=r.TRANS_QTY;
+    if (r.TRANS_SOURCE==='K') map[key].picks++;
+    else if (r.TRANS_SOURCE==='M') map[key].moves++;
+    else if (r.TRANS_SOURCE==='R') map[key].recv++;
+    else map[key].other++;
+  }
+  const rows = Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0]));
+  $d('wa-period-body').innerHTML = rows.length
+    ? rows.map(([key,d])=>`<tr>
+        <td>${waPeriodLabel(key,wa_period)}</td>
+        <td class="num">${fmt(d.lines)}</td><td class="num">${fmt(d.units)}</td>
+        <td class="num" style="color:#1d4ed8">${fmt(d.picks)}</td>
+        <td class="num" style="color:#6d28d9">${fmt(d.moves)}</td>
+        <td class="num" style="color:#065f46">${fmt(d.recv)}</td>
+        <td class="num" style="color:var(--text3)">${fmt(d.other)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="no-data">No data in selected range.</td></tr>';
+}
+
+function waExportCSV() {
+  const map={};
+  for (const r of wa_allData) {
+    if (!r.TRANS_DATE) continue;
+    const key=waPeriodKey(r.TRANS_DATE,wa_period);
+    if (!map[key]) map[key]={lines:0,units:0,picks:0,moves:0,recv:0,other:0};
+    map[key].lines++; map[key].units+=r.TRANS_QTY;
+    if (r.TRANS_SOURCE==='K') map[key].picks++;
+    else if (r.TRANS_SOURCE==='M') map[key].moves++;
+    else if (r.TRANS_SOURCE==='R') map[key].recv++;
+    else map[key].other++;
+  }
+  const pName=wa_period.charAt(0).toUpperCase()+wa_period.slice(1);
+  const rows=[[pName,'Lines','Units','Picks','Moves','Receipts','Other'],
+    ...Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,d])=>[waPeriodLabel(k,wa_period),d.lines,d.units,d.picks,d.moves,d.recv,d.other])];
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`fluence_wa_${wa_period}ly.csv`});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function waBuildBarChart(id, labels, datasets, dualAxis=false) {
+  if (wa_charts[id]) wa_charts[id].destroy();
+  const scales = dualAxis ? {
+    y:{position:'left',ticks:{font:{size:10},callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v},grid:{color:'rgba(0,0,0,.06)'}},
+    y1:{position:'right',ticks:{font:{size:10},callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v},grid:{drawOnChartArea:false}}
+  } : {y:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.06)'}}};
+  wa_charts[id] = new Chart($d(id), {
+    type:'bar',
+    data:{labels,datasets:datasets.map(d=>({...d,borderWidth:1,borderRadius:3}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales}
+  });
+}
+function waBuildLineChart(id, labels, datasets) {
+  if (wa_charts[id]) wa_charts[id].destroy();
+  wa_charts[id] = new Chart($d(id), {
+    type:'line', data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},
+      scales:{
+        y:{ticks:{font:{size:10},callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v},grid:{color:'rgba(0,0,0,.06)'}},
+        x:{ticks:{font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:18}}
+      }
+    }
+  });
+}
+$d('wa-hour-metric').addEventListener('change', waRenderHourChart);
+$d('wa-time-metric').addEventListener('change', waRenderTimeChart);
+
+
+// ══════════════════════════════════════════════════════════
+// SECTION 2: ORDERS DROPPED
+// ══════════════════════════════════════════════════════════
+
+function dropsSetStatus(ok, msg) {
+  $d('drops-dot').className = 'dot' + (ok === null ? ' loading' : ok ? '' : ' offline');
+  $d('drops-label').textContent = msg;
+}
+function dropsShowStatus(msg, type='') {
+  const el = $d('drops-statusMsg');
+  if (!msg) { el.innerHTML=''; return; }
+  el.innerHTML = `<div class="alert ${type}" style="margin:12px 24px 0">${msg}</div>`;
+  if (type==='success') setTimeout(()=>el.innerHTML='', 4000);
+}
+
+// ── Period helpers (matching source file logic exactly) ──
+function dropsLocalISO(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dropsGetPeriodKey(dateStr, period) {
+  period = period || drops_currentPeriod;
+  if (period === 'day')   return dateStr;
+  if (period === 'month') return (dateStr||'').slice(0,7);
+  // Week: Monday of that week
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return '0000-00-00';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return '0000-00-00';
+  const day = d.getDay();
+  d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+  return dropsLocalISO(d);
+}
+function dropsGetPeriodLabel(key, period) {
+  period = period || drops_currentPeriod;
+  if (period === 'day') return key;
+  if (period === 'month') {
+    const [y,m] = key.split('-');
+    return new Date(+y, +m-1, 1).toLocaleString('default',{month:'short',year:'numeric'});
+  }
+  // Week: Mon DD – Sun DD
+  const start = new Date(key + 'T00:00:00');
+  const end   = new Date(key + 'T00:00:00');
+  end.setDate(end.getDate() + 6);
+  const f = d => (d.getMonth()+1) + '/' + d.getDate();
+  return f(start) + ' – ' + f(end);
+}
+
+function dropsSetPeriod(p) {
+  drops_currentPeriod = p;
+  document.querySelectorAll('#drops-periodToggle .tgl').forEach(b => b.classList.toggle('active', b.dataset.period === p));
+  dropsRenderByDayCharts();
+  dropsRenderDailyTable();
+}
+
+// ── Data normalization ──
+function dropsNormalizeName(raw) {
+  if (!raw) return '';
+  let s = raw.trim().replace(/\s{2,}/g,' ').toUpperCase();
+  s = s.replace(/[\s,]+INC\.?\s*$/,', INC.');
+  s = s.replace(/[\s,]+LLC\.?\s*$/,', LLC');
+  s = s.replace(/[\s,]+CORP\.?\s*$/,' CORP');
+  s = s.replace(/[\s,]+LTD\.?\s*$/,' LTD.');
+  return s;
+}
+function isFluence(name) { return name.toUpperCase().includes(FLUENCE_NAME_MATCH); }
+
+function dropsParseDate(v) {
+  if (!v) return null;
+  if (typeof v === 'number' && v > 1000) {
+    const d = new Date((v-25569)*86400*1000);
+    return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  }
+  const s = String(v).trim().replace(/^'/,'');
+  if (!s || s==='null' || s==='undefined') return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  const mdy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (mdy) {
+    let y=parseInt(mdy[3]); if(y<100) y+=2000;
+    return y+'-'+mdy[1].padStart(2,'0')+'-'+mdy[2].padStart(2,'0');
+  }
+  if (s.includes('T')||s.includes('GMT')||s.match(/[A-Za-z]{3}\s[A-Za-z]{3}/)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  }
+  return null;
+}
+function dropsNormalizeRow(row) {
+  const lc={};
+  Object.entries(row).forEach(([k,v])=>lc[k.trim().toLowerCase().replace(/\s+/g,'_')]=v);
+  const name = dropsNormalizeName(String(lc['vendor_name']||lc['customer']||''));
+  const code  = String(lc['vendor_code']||'').trim().replace(/^'/,'');
+  const date  = dropsParseDate(lc['release_date']||lc['date']||'');
+  const hour  = parseInt(String(lc['hour_drop']||lc['hour']||'0').replace(/^'/,''))||0;
+  const qty   = parseFloat(String(lc['qty_ordered']||lc['quantity']||'0').replace(/^'/,''))||0;
+  return {name,code,date,hour,qty};
+}
+
+// ── Load / fetch ──
+async function dropsLoadData() {
+  dropsSetStatus(null,'Loading…');
+  dropsShowStatus('<div class="loading-inline"><div class="spinner-sm"></div>Loading data from sheet…</div>','info');
+  try {
+    const res  = await fetch(DROPS_GAS_URL, {method:'GET'});
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+    const data = Array.isArray(json) ? json : (json.data||[]);
+    if (!data.length) { dropsShowStatus('Sheet is empty or returned no data.','info'); dropsSetStatus(false,'No data'); return; }
+    // Normalize, then filter to Fluence only
+    const allRows = data.map(dropsNormalizeRow).filter(r=>r.name&&r.date);
+    drops_rawData = allRows.filter(r=>isFluence(r.name));
+    if (!drops_rawData.length) {
+      dropsSetStatus(false,'No Fluence Data');
+      dropsShowStatus('No Fluence orders found in the data source.','error');
+      return;
+    }
+    dropsSetStatus(true, `Orders · ${fmt(drops_rawData.length)} rows`);
+    $d('drops-lastUpdated').textContent = 'Updated '+new Date().toLocaleTimeString();
+    dropsPopulateFilters();
+    dropsApplyFilters();
+    $d('drops-emptyState').style.display  = 'none';
+    $d('drops-dashboard').style.display   = 'block';
+    $d('drops-filterBar').style.display   = 'flex';
+    dropsShowStatus(`&#10003; ${fmt(drops_rawData.length)} rows loaded`,'success');
+  } catch(err) {
+    dropsSetStatus(false,'Data Error');
+    dropsShowStatus(`Could not load data: ${err.message}`,'error');
+  }
+}
+
+function dropsPopulateFilters() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const thirtyAgo = new Date(today); thirtyAgo.setDate(today.getDate()-30);
+  const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+  $d('drops-filterStart').value = dropsLocalISO(thirtyAgo);
+  $d('drops-filterEnd').value   = dropsLocalISO(yesterday);
+  const custs=[...new Set(drops_rawData.map(r=>r.name))].sort();
+  $d('drops-filterCustomer').innerHTML =
+    '<option value="">All Customers</option>'+
+    custs.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c}</option>`).join('');
+}
+
+function dropsApplyFilters() {
+  const start = $d('drops-filterStart').value;
+  const end   = $d('drops-filterEnd').value;
+  const cust  = $d('drops-filterCustomer').value;
+  drops_filteredData = drops_rawData.filter(r=>{
+    if (start && r.date < start) return false;
+    if (end   && r.date > end)   return false;
+    if (cust  && r.name !== cust) return false;
+    return true;
+  });
+  dropsRenderAll();
+}
+function dropsResetFilters() {
+  dropsPopulateFilters();
+  $d('drops-filterCustomer').value = '';
+  dropsApplyFilters();
+}
+
+// ── Render engine ──
+function dropsRenderAll() {
+  const totalOrders = drops_filteredData.length;
+  const totalUnits  = drops_filteredData.reduce((s,r)=>s+r.qty,0);
+  const custs=[...new Set(drops_filteredData.map(r=>r.name))];
+  const dates=[...new Set(drops_filteredData.map(r=>r.date))];
+  $d('drops-kpiOrders').textContent    = fmt(totalOrders);
+  $d('drops-kpiOrdersSub').textContent = `across ${dates.length} day(s)`;
+  $d('drops-kpiUnits').textContent     = fmt(Math.round(totalUnits));
+  $d('drops-kpiUnitsSub').textContent  = 'in selected date range';
+  $d('drops-kpiCustomers').textContent = custs.length;
+  $d('drops-kpiCustSub').textContent   = 'with orders in range';
+  $d('drops-kpiAvg').textContent       = totalOrders?(totalUnits/totalOrders).toFixed(1):'0';
+  $d('drops-rowCount').textContent     = `${fmt(drops_filteredData.length)} rows`;
+  dropsRenderByDayCharts();
+  dropsRenderHourlyChart();
+  dropsRenderDailyTable();
+}
+
+// ── Chart helpers ──
+const DROPS_TT = {backgroundColor:'#003057',titleColor:'#fff',bodyColor:'#ccd9e8',borderColor:'rgba(255,255,255,.15)',borderWidth:1,cornerRadius:5,padding:10};
+const DROPS_SCALES = {
+  x:{ticks:{color:'#6c757d',font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:14},grid:{color:'rgba(0,0,0,.05)'}},
+  y:{ticks:{color:'#6c757d',font:{size:10}},grid:{color:'rgba(0,0,0,.06)'},beginAtZero:true}
+};
+
+function dropsDestroyChart(key) {
+  if (drops_charts[key]) { drops_charts[key].destroy(); delete drops_charts[key]; }
+}
+
+// Replaces canvas DOM element before creating chart — avoids Chart.js 4 silent reuse bug
+function dropsMakeChart(key, canvasId, labels, values, bgColor, borderColor) {
+  dropsDestroyChart(key);
+  const old = $d(canvasId);
+  const fresh = document.createElement('canvas');
+  fresh.id = canvasId;
+  old.parentNode.replaceChild(fresh, old);
+  drops_charts[key] = new Chart(fresh, {
+    type:'bar',
+    data:{labels,datasets:[{data:values,backgroundColor:bgColor,borderColor,borderWidth:1,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:DROPS_TT},scales:DROPS_SCALES}
+  });
+}
+
+function dropsGroupByDate(data, valFn, period) {
+  const map={};
+  data.forEach(r=>{ const k=dropsGetPeriodKey(r.date,period); map[k]=(map[k]||0)+valFn(r); });
+  const keys=Object.keys(map).sort();
+  return {labels:keys.map(k=>dropsGetPeriodLabel(k,period)),values:keys.map(k=>map[k])};
+}
+
+function dropsRenderByDayCharts() {
+  const p=drops_currentPeriod;
+  const word=p.charAt(0).toUpperCase()+p.slice(1);
+  const tO=$d('drops-chartTitleOrders'); if(tO) tO.textContent='Orders Dropped by '+word;
+  const tU=$d('drops-chartTitleUnits');  if(tU) tU.textContent='Units Dropped by '+word;
+  const o=dropsGroupByDate(drops_filteredData,()=>1,p);
+  const u=dropsGroupByDate(drops_filteredData,r=>r.qty,p);
+  dropsMakeChart('orders','drops-chartOrders',o.labels,o.values,'rgba(0,48,87,.78)','#003057');
+  dropsMakeChart('units', 'drops-chartUnits', u.labels,u.values,'rgba(200,16,46,.78)','#C8102E');
+}
+
+// ── Permanent hourly chart ──
+function dropsRenderHourlyChart() {
+  const hourMap = {};
+  drops_filteredData.forEach(r => { hourMap[r.hour] = (hourMap[r.hour] || 0) + 1; });
+  const hours  = Array.from({length:24}, (_, i) => i);
+  const labels = hours.map(h => h===0?'12am': h<12?`${h}am`: h===12?'12pm':`${h-12}pm`);
+  const vals   = hours.map(h => hourMap[h] || 0);
+  const maxVal = Math.max(...vals);
+  const total  = drops_filteredData.length;
+  const el = document.getElementById('drops-hourly-sub');
+  if (el) el.textContent = total ? `${fmt(total)} total orders` : '';
+  dropsDestroyChart('hourly');
+  const canvas = document.getElementById('drops-chartHourly');
+  drops_charts['hourly'] = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data: vals,
+        backgroundColor: vals.map(v => v===maxVal && maxVal>0 ? 'rgba(200,16,46,.85)' : 'rgba(0,48,87,.72)'),
+        borderColor:     vals.map(v => v===maxVal && maxVal>0 ? '#C8102E' : '#003057'),
+        borderWidth: 1, borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: {display:false}, tooltip: {...DROPS_TT, callbacks: {label: ctx => ` ${ctx.raw} order${ctx.raw!==1?'s':''}`}} },
+      scales: {
+        x: {ticks:{color:'#6c757d',font:{size:10},maxRotation:45}, grid:{color:'rgba(0,0,0,.05)'}},
+        y: {ticks:{color:'#6c757d',font:{size:10}}, grid:{color:'rgba(0,0,0,.06)'}, beginAtZero:true}
+      }
+    }
+  });
+}
+
+// ── Summary table ──
+function dropsRenderDailyTable() {
+  const p=drops_currentPeriod;
+  const word=p.charAt(0).toUpperCase()+p.slice(1);
+  const th=$d('drops-periodTh'); if(th) th.textContent=word;
+  const titleEl=$d('drops-tableTitle'); if(titleEl) titleEl.textContent=word+'ly Summary';
+  const map={};
+  drops_filteredData.forEach(r=>{
+    const k=dropsGetPeriodKey(r.date,p);
+    if (!map[k]) map[k]={label:dropsGetPeriodLabel(k,p),orders:0,units:0,custs:new Set()};
+    map[k].orders++; map[k].units+=r.qty; map[k].custs.add(r.name);
+  });
+  const rows=Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0]));
+  $d('drops-dailyBody').innerHTML = rows.length
+    ? rows.map(([,d])=>`<tr>
+        <td>${d.label}</td>
+        <td>${fmt(d.orders)}</td>
+        <td>${fmt(Math.round(d.units))}</td>
+        <td>${d.custs.size}</td>
+        <td>${(d.units/d.orders).toFixed(1)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="no-data">No data in selected range.</td></tr>';
+}
+
+// ── CSV export ──
+function dropsExportCSV() {
+  const p=drops_currentPeriod;
+  const map={};
+  drops_filteredData.forEach(r=>{
+    const k=dropsGetPeriodKey(r.date,p);
+    if (!map[k]) map[k]={label:dropsGetPeriodLabel(k,p),orders:0,units:0,custs:new Set()};
+    map[k].orders++; map[k].units+=r.qty; map[k].custs.add(r.name);
+  });
+  const pName=p.charAt(0).toUpperCase()+p.slice(1);
+  const rows=[[pName,'Orders Dropped','Units Dropped','Customers','Avg Units/Order'],
+    ...Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).map(([,v])=>[v.label,v.orders,Math.round(v.units),v.custs.size,(v.units/v.orders).toFixed(1)])];
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`fluence_drops_${p}ly.csv`});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  await Promise.allSettled([waLoadFromFirebase(), dropsLoadData()]);
+  $d('loading-overlay').classList.add('hidden');
+});
+</script>
+</body>
+</html>
